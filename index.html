@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuis Biologi: Melawan Penyihir Jahat (Kelas XI Ganjil)</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cinzel (Display/Fantasy), Inter (Question/UI), and Space Grotesk (Distinct Answer Options Font) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Cinzel', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            answer: ['"Space Grotesk"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom visual styling & animations for the Dark Fantasy Quiz Arena */
+    :root {
+      --bg-twilight-top: #090d1a;
+      --bg-twilight-mid: #12182d;
+      --bg-twilight-bot: #070a13;
+      --card-surface: #161f38;
+      --card-border: rgba(167, 139, 250, 0.25);
+
+      /* Distinct Answer Choice Surface & Font (different from page & question card) */
+      --answer-bg: #f6efe0;
+      --answer-bg-hover: #efe2c6;
+      --answer-border: #cbb68d;
+      --answer-text: #1b2236;
+      --answer-badge-bg: #1e294b;
+      --answer-badge-text: #f6efe0;
+
+      /* Feedback colors */
+      --correct-bg: #15803d;
+      --correct-border: #4ade80;
+      --correct-text: #ffffff;
+
+      --wrong-bg: #b91c1c;
+      --wrong-border: #f87171;
+      --wrong-text: #ffffff;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 20% 10%, rgba(124, 58, 237, 0.16), transparent 40%),
+                  radial-gradient(circle at 85% 20%, rgba(225, 29, 72, 0.14), transparent 42%),
+                  linear-gradient(180deg, var(--bg-twilight-top) 0%, var(--bg-twilight-mid) 52%, var(--bg-twilight-bot) 100%);
+      color: #f1f5f9;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-fantasy {
+      font-family: 'Cinzel', Georgia, serif;
+    }
+
+    .font-pilihan {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    /* Main question & panel card surface */
+    .arcane-card {
+      background: linear-gradient(165deg, rgba(25, 35, 64, 0.94), rgba(15, 22, 42, 0.96));
+      border: 1px solid var(--card-border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+
+    /* Distinct answer button styling: warm parchment background + Space Grotesk font */
+    .answer-btn {
+      font-family: 'Space Grotesk', sans-serif;
+      background-color: var(--answer-bg);
+      color: var(--answer-text);
+      border: 2px solid var(--answer-border);
+      box-shadow: 0 4px 0 #b39b6e, 0 8px 18px rgba(0, 0, 0, 0.28);
+      transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .answer-btn:hover:not(:disabled) {
+      background-color: var(--answer-bg-hover);
+      border-color: #a855f7;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 #a38959, 0 12px 24px rgba(168, 85, 247, 0.25);
+    }
+
+    .answer-btn:active:not(:disabled) {
+      transform: translateY(1px);
+      box-shadow: 0 2px 0 #a38959;
+    }
+
+    .answer-btn .option-key {
+      background-color: var(--answer-badge-bg);
+      color: var(--answer-badge-text);
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    /* Green state for correct answer */
+    .answer-btn.is-correct {
+      background-color: var(--correct-bg) !important;
+      color: var(--correct-text) !important;
+      border-color: var(--correct-border) !important;
+      box-shadow: 0 4px 0 #14532d, 0 0 24px rgba(74, 222, 128, 0.45) !important;
+      opacity: 1 !important;
+    }
+
+    .answer-btn.is-correct .option-key {
+      background-color: #ffffff !important;
+      color: #14532d !important;
+    }
+
+    /* Red state for wrong selected answer */
+    .answer-btn.is-wrong {
+      background-color: var(--wrong-bg) !important;
+      color: var(--wrong-text) !important;
+      border-color: var(--wrong-border) !important;
+      box-shadow: 0 4px 0 #7f1d1d, 0 0 22px rgba(248, 113, 113, 0.45) !important;
+      opacity: 1 !important;
+    }
+
+    .answer-btn.is-wrong .option-key {
+      background-color: #ffffff !important;
+      color: #7f1d1d !important;
+    }
+
+    /* Dimmed unselected options after answer or timeout */
+    .answer-btn.is-dimmed {
+      opacity: 0.48;
+      filter: saturate(0.65);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 18px rgba(225, 29, 72, 0.35); }
+      50% { box-shadow: 0 0 32px rgba(225, 29, 72, 0.65); }
+    }
+
+    @keyframes shakeHit {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .animate-float {
+      animation: floatSlow 3.6s ease-in-out infinite;
+    }
+
+    .wizard-glow {
+      animation: pulseGlow 2.8s ease-in-out infinite;
+    }
+
+    .shake-hit {
+      animation: shakeHit 0.4s ease-in-out;
+    }
+
+    /* Custom scrollbar for review list */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(139, 92, 246, 0.45);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(139, 92, 246, 0.7);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-violet-500 selection:text-white">
+  <!-- Main Wrapper -->
+  <div id="app" class="min-h-screen flex flex-col justify-between px-3 sm:px-6 py-5 sm:py-8">
+    <div class="w-full max-w-4xl mx-auto flex-1 flex flex-col">
+
+      <!-- Top Header / Quiz Title Banner -->
+      <header class="text-center mb-6 sm:mb-8">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-violet-950/80 border border-violet-500/40 text-violet-200 text-xs sm:text-sm font-medium mb-3">
+          <span>⚔️</span>
+          <span>Pertarungan Pengetahuan Biologi • 42 Soal</span>
+          <span>🧙‍♂️</span>
+        </div>
+        <h1 id="quiz-main-title" class="font-fantasy text-2xl sm:text-4xl md:text-[2.6rem] font-extrabold tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-fuchsia-200 to-cyan-200 drop-shadow">
+          Kuis Biologi: Melawan Penyihir Jahat
+        </h1>
+        <p class="mt-2 text-xs sm:text-sm text-slate-300/90 max-w-2xl mx-auto">
+          Materi Kelas XI Semester Ganjil (Sel, Jaringan Hewan/Otot, Sistem Sirkulasi, Pencernaan, Pernapasan &amp; Ekskresi). Jawab tepat untuk melancarkan mantra ke <span class="text-rose-400 font-semibold">Penyihir Jahat Malakor</span>!
+        </p>
+      </header>
+
+      <!-- =====================================================================
+           SCREEN 1: START / SETUP SCREEN
+           ===================================================================== -->
+      <section id="start-screen" class="arcane-card rounded-3xl p-5 sm:p-8 md:p-10">
+        <!-- Villain vs Hero Intro Strip -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-7">
+          <div class="flex items-center gap-4 p-4 rounded-2xl bg-rose-950/40 border border-rose-500/30 wizard-glow">
+            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-rose-700 to-purple-950 border border-rose-400/40 flex items-center justify-center text-3xl shrink-0 animate-float">
+              🧙‍♂️
+            </div>
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-rose-300 font-semibold">Musuh Kegelapan</div>
+              <div class="font-fantasy text-base sm:text-lg font-bold text-white">Penyihir Jahat Malakor</div>
+              <p class="text-xs text-rose-200/80 mt-0.5">Mengutuk hutan biologi dengan kabut kebingungan. Kalahkan dengan skor tinggi!</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-4 p-4 rounded-2xl bg-emerald-950/35 border border-emerald-400/30">
+            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-emerald-700 to-teal-950 border border-emerald-400/40 flex items-center justify-center text-3xl shrink-0">
+              🛡️
+            </div>
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-emerald-300 font-semibold">Rumus Kekuatan Skor</div>
+              <div class="font-bold text-base sm:text-lg text-white font-mono">Skor = (Benar / 42) × 100</div>
+              <p class="text-xs text-emerald-200/80 mt-0.5">Setiap jawaban benar memberi serangan sihir sains untuk menurunkan HP penyihir.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Form Controls -->
+        <form id="quiz-setup-form" class="space-y-6">
+          <!-- Player Name Input -->
+          <div>
+            <label for="player-name-input" class="block text-sm sm:text-base font-semibold text-amber-200 mb-2">
+              Insert Nama Pemain Kuis <span class="text-rose-400">*</span>
+            </label>
+            <input
+              id="player-name-input"
+              type="text"
+              maxlength="40"
+              placeholder="Ketik nama pahlawan / pemain kuis di sini..."
+              class="w-full px-4 py-3.5 rounded-2xl bg-slate-950/80 border-2 border-violet-500/40 text-white placeholder-slate-400 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/25 text-sm sm:text-base transition"
+            />
+            <p id="name-error-msg" class="hidden mt-2 text-xs sm:text-sm text-rose-400 font-medium">
+              ⚠️ Silakan masukkan nama pemain kuis terlebih dahulu sebelum memulai pertarungan!
+            </p>
+          </div>
+
+          <!-- Timer Duration Selector -->
+          <div>
+            <span class="block text-sm sm:text-base font-semibold text-amber-200 mb-2.5">
+              Pilih Durasi Waktu per Soal
+            </span>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" role="radiogroup" aria-label="Durasi waktu per soal">
+              <label class="cursor-pointer group relative">
+                <input type="radio" name="timer-duration" value="15" class="peer sr-only" />
+                <div class="p-4 rounded-2xl bg-slate-950/75 border-2 border-slate-700/80 peer-checked:border-amber-400 peer-checked:bg-amber-950/35 hover:border-violet-400/60 transition flex items-center justify-between sm:flex-col sm:items-start gap-1">
+                  <span class="text-base sm:text-lg font-bold text-white peer-checked:text-amber-300">⏱️ 15 detik</span>
+                  <span class="text-xs text-slate-400">Mode Kilat (Cepat)</span>
+                </div>
+              </label>
+
+              <label class="cursor-pointer group relative">
+                <input type="radio" name="timer-duration" value="30" class="peer sr-only" checked />
+                <div class="p-4 rounded-2xl bg-slate-950/75 border-2 border-slate-700/80 peer-checked:border-amber-400 peer-checked:bg-amber-950/35 hover:border-violet-400/60 transition flex items-center justify-between sm:flex-col sm:items-start gap-1">
+                  <span class="text-base sm:text-lg font-bold text-white peer-checked:text-amber-300">⏳ 30 detik</span>
+                  <span class="text-xs text-slate-400">Mode Standar (Rekomendasi)</span>
+                </div>
+              </label>
+
+              <label class="cursor-pointer group relative">
+                <input type="radio" name="timer-duration" value="60" class="peer sr-only" />
+                <div class="p-4 rounded-2xl bg-slate-950/75 border-2 border-slate-700/80 peer-checked:border-amber-400 peer-checked:bg-amber-950/35 hover:border-violet-400/60 transition flex items-center justify-between sm:flex-col sm:items-start gap-1">
+                  <span class="text-base sm:text-lg font-bold text-white peer-checked:text-amber-300">⌛ 1 menit (60 detik)</span>
+                  <span class="text-xs text-slate-400">Mode Analisis Mendalam</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Feature Highlights -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-300 bg-slate-950/50 p-4 rounded-2xl border border-slate-800">
+            <div class="flex items-center gap-2">
+              <span class="text-emerald-400">✓</span>
+              <span>42 soal &amp; pilihan jawaban teracak tiap memulai kuis</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-emerald-400">✓</span>
+              <span>Waktu habis otomatis menampilkan jawaban benar</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-emerald-400">✓</span>
+              <span>Umpan balik warna <strong class="text-emerald-400">Hijau</strong> (benar) &amp; <strong class="text-rose-400">Merah</strong> (salah)</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-emerald-400">✓</span>
+              <span>Review lengkap seluruh jawaban setelah kuis selesai</span>
+            </div>
+          </div>
+
+          <!-- Start Button -->
+          <button
+            type="submit"
+            class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-rose-600 hover:from-violet-500 hover:via-fuchsia-500 hover:to-rose-500 text-white font-fantasy font-bold text-base sm:text-lg tracking-wider shadow-lg shadow-fuchsia-950/60 active:scale-[0.99] transition cursor-pointer"
+          >
+            ⚔️ MULAI PERTARUNGAN KUIS (42 SOAL)
+          </button>
+        </form>
+      </section>
+
+      <!-- =====================================================================
+           SCREEN 2: ACTIVE QUIZ / BATTLE SCREEN
+           ===================================================================== -->
+      <section id="quiz-screen" class="hidden space-y-4 sm:space-y-5">
+        <!-- Battle Status Bar (Player & Evil Wizard HP) -->
+        <div id="battle-hud" class="arcane-card rounded-2xl p-4 sm:p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-lg">🛡️</span>
+              <div>
+                <div class="text-[11px] uppercase tracking-wider text-emerald-300 font-semibold">Pemain / Pahlawan</div>
+                <div id="hud-player-name" class="font-bold text-sm sm:text-base text-white">-</div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between sm:justify-end gap-3 sm:gap-5">
+              <div class="text-left sm:text-right">
+                <div class="text-[11px] uppercase tracking-wider text-violet-300 font-semibold">Progres Soal</div>
+                <div id="hud-question-progress" class="font-bold text-sm sm:text-base text-amber-200">Soal 1 / 42</div>
+              </div>
+              <div class="text-right">
+                <div class="text-[11px] uppercase tracking-wider text-cyan-300 font-semibold">Skor Sihir</div>
+                <div id="hud-current-score" class="font-bold text-sm sm:text-base text-cyan-300 font-mono">0</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Wizard HP Bar -->
+          <div class="bg-slate-950/80 rounded-xl p-3 border border-rose-500/30">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="font-semibold text-rose-300 flex items-center gap-1.5">
+                <span>🧙‍♂️</span>
+                <span>HP Penyihir Jahat Malakor</span>
+              </span>
+              <span id="wizard-hp-text" class="font-mono font-bold text-rose-200">100 / 100 HP</span>
+            </div>
+            <div class="w-full h-3.5 bg-slate-800 rounded-full overflow-hidden p-0.5">
+              <div
+                id="wizard-hp-bar"
+                class="h-full rounded-full bg-gradient-to-r from-rose-600 via-red-500 to-amber-400 transition-all duration-500"
+                style="width: 100%;"
+              ></div>
+            </div>
+            <p id="battle-action-log" class="mt-2 text-xs text-slate-300 italic">
+              Penyihir Jahat menanti! Jawab soal biologi untuk melancarkan serangan.
+            </p>
+          </div>
+        </div>
+
+        <!-- Question Card -->
+        <div class="arcane-card rounded-3xl p-5 sm:p-7 md:p-8">
+          <!-- TOP COUNTDOWN TIMER SECTION -->
+          <div class="mb-6 pb-4 border-b border-slate-700/70">
+            <div class="flex items-center justify-between gap-3 mb-2">
+              <span class="text-xs sm:text-sm font-semibold uppercase tracking-wider text-violet-200 flex items-center gap-1.5">
+                <span>⏰</span>
+                <span>Waktu Hitungan Mundur</span>
+              </span>
+              <div class="flex items-center gap-2">
+                <span id="timer-badge" class="px-3 py-1 rounded-full text-xs sm:text-sm font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40">
+                  30 detik
+                </span>
+              </div>
+            </div>
+            <div class="w-full h-3 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+              <div
+                id="timer-progress-bar"
+                class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-200"
+                style="width: 100%;"
+              ></div>
+            </div>
+          </div>
+
+          <!-- Question Prompt -->
+          <div class="mb-6">
+            <div class="inline-block px-2.5 py-0.5 rounded-md bg-violet-500/15 border border-violet-400/30 text-violet-200 text-xs font-medium mb-2">
+              Pertanyaan #<span id="question-number-label">1</span>
+            </div>
+            <h2 id="question-text" class="text-lg sm:text-xl md:text-2xl font-semibold text-white leading-relaxed">
+              Memuat soal...
+            </h2>
+          </div>
+
+          <!-- Answer Options Container (Distinct font & parchment background) -->
+          <div id="options-container" class="space-y-3"></div>
+
+          <!-- Immediate Feedback & Explanation Box (Shown after answering or time runs out) -->
+          <div id="feedback-box" class="hidden mt-6 p-4 sm:p-5 rounded-2xl border transition-all">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div id="feedback-title" class="font-bold text-base sm:text-lg"></div>
+                <p id="feedback-correct-answer" class="text-xs sm:text-sm mt-1 font-medium"></p>
+                <p id="feedback-explanation" class="text-xs sm:text-sm mt-1.5 text-slate-200 leading-relaxed"></p>
+              </div>
+            </div>
+            <div class="mt-4 flex justify-end">
+              <button
+                id="next-question-btn"
+                type="button"
+                class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-sm sm:text-base shadow-md cursor-pointer transition"
+              >
+                Soal Berikutnya →
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           SCREEN 3: FINAL SUMMARY & COMPLETE REVIEW SCREEN
+           ===================================================================== -->
+      <section id="result-screen" class="hidden space-y-6">
+        <!-- Summary & Battle Outcome Card -->
+        <div class="arcane-card rounded-3xl p-5 sm:p-8">
+          <div class="text-center border-b border-slate-700/70 pb-6 mb-6">
+            <div id="result-badge-icon" class="text-5xl mb-2">🏆</div>
+            <div class="text-xs uppercase tracking-widest text-violet-300 font-semibold">Hasil Akhir Pertarungan</div>
+            <h2 id="result-quiz-title" class="font-fantasy text-xl sm:text-3xl font-extrabold text-amber-200 mt-1">
+              Kuis Biologi: Melawan Penyihir Jahat
+            </h2>
+            <p class="text-sm text-slate-300 mt-1.5">
+              Pahlawan / Pemain: <span id="result-player-name" class="font-bold text-white">-</span>
+            </p>
+          </div>
+
+          <!-- Score & Wizard Battle Banner -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center mb-6">
+            <div class="p-5 rounded-2xl bg-gradient-to-br from-violet-950/90 to-slate-900 border border-violet-400/40 text-center">
+              <div class="text-xs uppercase tracking-wider text-violet-200 font-semibold">Skor Akhir</div>
+              <div id="result-score-value" class="font-mono text-4xl sm:text-5xl font-extrabold text-amber-300 mt-1">0</div>
+              <div class="text-[11px] text-slate-400 mt-1">Rumus: (Benar / 42) × 100</div>
+            </div>
+
+            <div class="md:col-span-2 p-5 rounded-2xl bg-slate-950/75 border border-slate-700/80">
+              <div id="result-battle-headline" class="font-fantasy text-lg sm:text-xl font-bold text-white">
+                Status Pertarungan
+              </div>
+              <p id="result-battle-narrative" class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
+                Narasi hasil pertarungan melawan penyihir jahat.
+              </p>
+            </div>
+          </div>
+
+          <!-- Counts Grid: Benar, Salah, Waktu Habis -->
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-4 text-center mb-7">
+            <div class="p-3.5 sm:p-4 rounded-2xl bg-emerald-950/50 border border-emerald-500/40">
+              <div id="count-correct" class="text-2xl sm:text-3xl font-extrabold text-emerald-400 font-mono">0</div>
+              <div class="text-xs text-emerald-200 font-medium mt-0.5">Benar</div>
+            </div>
+            <div class="p-3.5 sm:p-4 rounded-2xl bg-rose-950/50 border border-rose-500/40">
+              <div id="count-wrong" class="text-2xl sm:text-3xl font-extrabold text-rose-400 font-mono">0</div>
+              <div class="text-xs text-rose-200 font-medium mt-0.5">Salah</div>
+            </div>
+            <div class="p-3.5 sm:p-4 rounded-2xl bg-amber-950/50 border border-amber-500/40">
+              <div id="count-timeout" class="text-2xl sm:text-3xl font-extrabold text-amber-400 font-mono">0</div>
+              <div class="text-xs text-amber-200 font-medium mt-0.5">Waktu Habis</div>
+            </div>
+          </div>
+
+          <!-- Play Again / New Quiz Button -->
+          <div class="flex flex-col sm:flex-row gap-3 justify-center">
+            <button
+              id="play-again-btn"
+              type="button"
+              class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-fantasy font-bold text-sm sm:text-base shadow-lg cursor-pointer transition"
+            >
+              🔄 Main Lagi / Mulai Kuis Baru (Acak Ulang)
+            </button>
+            <button
+              id="change-setup-btn"
+              type="button"
+              class="px-6 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-semibold text-sm sm:text-base cursor-pointer transition"
+            >
+              ⚙️ Ubah Nama / Durasi Waktu
+            </button>
+          </div>
+        </div>
+
+        <!-- Complete Question-by-Question Review Section -->
+        <div class="arcane-card rounded-3xl p-5 sm:p-8">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+            <div>
+              <h3 class="font-fantasy text-lg sm:text-2xl font-bold text-white">
+                📖 Review Lengkap Seluruh 42 Soal
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-300">
+                Menampilkan judul kuis, jawaban yang Anda pilih, kunci jawaban benar, dan catatan biologi.
+              </p>
+            </div>
+            <span class="self-start sm:self-auto px-3 py-1 rounded-full text-xs font-semibold bg-violet-500/20 text-violet-200 border border-violet-400/30">
+              42 Soal Diperiksa
+            </span>
+          </div>
+
+          <div id="review-list" class="space-y-3.5"></div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-10 text-center text-xs text-slate-400">
+      Sumber Soal: <span class="text-slate-300">xSOAL XI S GANJIL 2022-2023 full.docx</span> • Kuis Biologi Interaktif Melawan Penyihir Jahat
+    </footer>
+  </div>
+
+  <!-- =====================================================================
+       JAVASCRIPT APPLICATION LOGIC
+       ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const QUIZ_TITLE = 'Kuis Biologi: Melawan Penyihir Jahat';
+
+      /**
+       * All 42 multiple-choice biology questions extracted from
+       * xSOAL XI S GANJIL 2022-2023 full.docx
+       */
+      const RAW_QUESTIONS = [
+        {
+          id: 1,
+          question: 'Organel sel yang merupakan tempat berlangsungnya respirasi sel adalah ....',
+          options: ['Lisosom', 'nukleus', 'mitokondria', 'ribosom', 'retikulum endoplasma'],
+          correct: 'mitokondria',
+          explanation: 'Mitokondria memiliki membran dalam berlekuk (krista) sebagai tempat respirasi seluler menghasilkan energi (ATP).'
+        },
+        {
+          id: 2,
+          question: 'Berikut ini adalah organel-organel yang hanya terdapat pada tumbuhan, kecuali ...',
+          options: ['Kloroplas', 'dinding sel', 'vakuola', 'sentriol', 'plastida'],
+          correct: 'sentriol',
+          explanation: 'Sentriol umumnya terdapat pada sel hewan dan berperan dalam pembelahan sel, bukan organel khas tumbuhan.'
+        },
+        {
+          id: 3,
+          question: 'Pasangan nama organel beserta fungsinya yang benar adalah sebagai berikut, kecuali….',
+          options: [
+            'badan golgi-sekresi',
+            'retikulum endoplasma - transportasi',
+            'ribosom - sintesis protein',
+            'lisosom-regulasi',
+            'sentriol-pembelahan sel'
+          ],
+          correct: 'lisosom-regulasi',
+          explanation: 'Lisosom berfungsi untuk pencernaan intraseluler dan autofagi/autolisis, bukan regulasi.'
+        },
+        {
+          id: 4,
+          question: 'Pernyataan berikut ini yang merupakan sifat dan ciri jaringan otot lurik, kecuali ...',
+          options: [
+            'reaksi terhadap rangsangan cepat',
+            'sebagai alat gerak aktif',
+            'mempunyai diskus interkalaris',
+            'geraknya dibawah kesadaran kita',
+            'sel-selnya berinti banyak di tepi'
+          ],
+          correct: 'mempunyai diskus interkalaris',
+          explanation: 'Diskus interkalaris adalah ciri khas otot jantung, sedangkan otot lurik (rangka) berinti banyak di tepi dan bekerja secara sadar.'
+        },
+        {
+          id: 5,
+          question: 'Otot disebut alat gerak aktif sebab ...',
+          options: [
+            'sebagai tempat pembentukan sel-sel darah dan penimbunan mineral',
+            'melekat pada otot-otot rangka',
+            'saling berhubungan membentuk sendi',
+            'mempunyai kemampuan berkontraksi',
+            'merupakan penopang dan penunjang bentuk tubuh'
+          ],
+          correct: 'mempunyai kemampuan berkontraksi',
+          explanation: 'Otot dapat berkontraksi dan berelaksasi sehingga menarik tulang (alat gerak pasif) untuk menghasilkan gerakan.'
+        },
+        {
+          id: 6,
+          question: 'Otot yang digunakan untuk bekerja keras kemudian terasa lelah disebabkan oleh …',
+          options: [
+            'lambannya otot untuk menjadi elastis setelah berkontraksi',
+            'ATP habis diurai menjadi ADP',
+            'terjadinya pembentukan ATP dari penguraian glikogen',
+            'tertimbunnya asam laktat dalam jaringan',
+            'berkurangnya kadar gula darah'
+          ],
+          correct: 'tertimbunnya asam laktat dalam jaringan',
+          explanation: 'Saat kerja berat dan pasokan O2 kurang, respirasi anaerob menghasilkan asam laktat yang menumpuk dan memicu kelelahan otot.'
+        },
+        {
+          id: 7,
+          question: 'Unit terkecil dari otot yang dapat melakukan fungsi kontraksi adalah …',
+          options: ['sarkoplasma', 'sarkomer', 'nukleus', 'plasmolema', 'miofibril'],
+          correct: 'sarkomer',
+          explanation: 'Sarkomer adalah unit fungsional terkecil pada miofibril otot yang memendek saat terjadi kontraksi otot.'
+        },
+        {
+          id: 8,
+          question: 'Protein otot aktin dan miosin terdapat dalam sel otot, yaitu pada bagian..',
+          options: ['nukleus', 'miofibril', 'sarkoplasma', 'sarkomer', 'plasmolema'],
+          correct: 'sarkomer',
+          explanation: 'Di dalam sarkomer tersusun filamen halus (aktin) dan filamen tebal (miosin) yang saling bergeser saat kontraksi.'
+        },
+        {
+          id: 9,
+          question: 'Dalam keadaan normal, jenis sel darah putih yang paling banyak jumlahnya adalah …',
+          options: ['Basofil', 'Eosinofil', 'Neutrofil', 'Monosit', 'limfosit'],
+          correct: 'Neutrofil',
+          explanation: 'Neutrofil merupakan leukosit granulosit terbanyak (sekitar 50–70% dari total sel darah putih) yang bersifat fagosit.'
+        },
+        {
+          id: 10,
+          question: 'Berikut ini merupakan zat yang secara normal dapat ditemukan pada plasma darah, kecuali......',
+          options: ['Globulin', 'Fibrinogen', 'Albumin', 'Hormon', 'Fibrin'],
+          correct: 'Fibrin',
+          explanation: 'Dalam plasma darah yang belum membeku terdapat fibrinogen (protein larut); fibrin terbentuk saat proses pembekuan darah.'
+        },
+        {
+          id: 11,
+          question: 'Golongan darah B memiliki ... pada sel darah merah dan ......pada plasma darahnya',
+          options: [
+            'aglutinogen B, aglutinin b',
+            'aglutinin a, aglutinogen B',
+            'aglutinogen B, aglutinin a',
+            'aglutinogen AB, aglutinin ab',
+            'aglutinin b, aglutinogen B'
+          ],
+          correct: 'aglutinogen B, aglutinin a',
+          explanation: 'Orang bergolongan darah B memiliki antigen/aglutinogen B pada eritrosit dan antibodi/aglutinin anti-A (a) pada plasma.'
+        },
+        {
+          id: 12,
+          question: 'Sel darah putih berikut ini yang berperan untuk menghasilkan antibodi adalah ...',
+          options: ['Basofil', 'Neutrophil', 'Eusinofil', 'Monosit', 'Limfosit'],
+          correct: 'Limfosit',
+          explanation: 'Limfosit B berdiferensiasi menjadi sel plasma yang menghasilkan antibodi untuk melawan patogen spesifik.'
+        },
+        {
+          id: 13,
+          question: 'Pada transfusi darah, orang dengan golongan darah B hanya dapat menerima darah dari golongan darah........',
+          options: ['A dan B', 'A dan O', 'B dan O', 'A dan AB', 'B dan AB'],
+          correct: 'B dan O',
+          explanation: 'Golongan darah B dapat menerima dari B (sesuai) dan O (donor universal, tidak memiliki aglutinogen A maupun B).'
+        },
+        {
+          id: 14,
+          question: 'Penyakit erithroblastosis fetalis hanya dapat dijumpai pada keadaan ...',
+          options: [
+            'bapak Rh+, ibu Rh +, janin Rh+',
+            'bapak Rh+, ibu Rh +, janin Rh-',
+            'bapak Rh-, ibu Rh +, janin Rh+',
+            'bapak Rh +, ibu Rh -, janin Rh+',
+            'bapak Rh+, ibu Rh-, janin Rh-'
+          ],
+          correct: 'bapak Rh +, ibu Rh -, janin Rh+',
+          explanation: 'Eritroblastosis fetalis terjadi ketika ibu Rh- mengandung janin Rh+ (dari ayah Rh+), sehingga antibodi anti-Rh ibu menyerang sel darah merah janin.'
+        },
+        {
+          id: 15,
+          question: 'Darah yang paling banyak mengandung O2 terdapat di …',
+          options: ['vena pulmonalis', 'arteri pulmonalis', 'ventrikel kanan', 'arteri koroner', 'atrium kiri'],
+          correct: 'vena pulmonalis',
+          explanation: 'Vena pulmonalis membawa darah kaya oksigen (O2) dari paru-paru menuju atrium kiri jantung.'
+        },
+        {
+          id: 16,
+          question: 'Faktor berikut ini yang menyebabkan terjadinya denyut nadi adalah ....',
+          options: [
+            'gerakan jantung memompa darah ke arteri',
+            'gerakan jantung memompa darah ke vena',
+            'gerakan paru-paru memompa darah ke arteri',
+            'gerakan jantung memompa darah ke kapiler',
+            'gerakan paru-paru memompa darah ke vena'
+          ],
+          correct: 'gerakan jantung memompa darah ke arteri',
+          explanation: 'Kontraksi ventrikel memompakan darah ke aorta dan arteri sehingga menimbulkan gelombang tekanan yang terasa sebagai denyut nadi.'
+        },
+        {
+          id: 17,
+          question: 'Tekanan darah diastole adalah ...',
+          options: [
+            'tekanan maksimum dalam serambi jantung akibat otot jantung berkontraksi.',
+            'tekanan maksimum dalam bilik jantung akibat otot jantung berkontraksi.',
+            'tekanan minimum dalam serambi jantung akibat otot jantung berelaksasi.',
+            'tekanan minimum dalam bilik jantung akibat otot jantung berelaksasi.',
+            'tekanan maksimum dalam bilik jantung akibat otot jantung berelaksasi.'
+          ],
+          correct: 'tekanan minimum dalam bilik jantung akibat otot jantung berelaksasi.',
+          explanation: 'Diastole adalah tekanan terendah di pembuluh arteri saat bilik (ventrikel) jantung berelaksasi dan terisi darah.'
+        },
+        {
+          id: 18,
+          question: 'Katup jantung berfungsi untuk …',
+          options: [
+            'menjaga agar darah bergerak maju melalui jantung.',
+            'mencampur darah secara menyeluruh saat melewati jantung.',
+            'mengontrol jumlah darah yang dipompa oleh jantung.',
+            'memperlambat darah saat melewati jantung.',
+            'mendorong darah saat melewati jantung.'
+          ],
+          correct: 'menjaga agar darah bergerak maju melalui jantung.',
+          explanation: 'Katup jantung mencegah aliran balik darah sehingga darah mengalir searah dari atrium ke ventrikel lalu keluar jantung.'
+        },
+        {
+          id: 19,
+          question: 'Siklus peredaran darah kecil meliputi',
+          options: [
+            'ventrikel kiri - nadi - seluruh tubuh - atrium kanan',
+            'ventrikel kanan - nadi - seluruh tubuh - atrium kiri',
+            'ventrikel kiri - nadi - seluruh tubuh - ventrikel kanan',
+            'ventrikel kanan - paru-paru - atrium kiri',
+            'ventrikel kiri - nadi - paru-paru - atrium kiri'
+          ],
+          correct: 'ventrikel kanan - paru-paru - atrium kiri',
+          explanation: 'Peredaran darah kecil (pulmonalis) mengalir dari ventrikel kanan ke paru-paru untuk pertukaran gas, lalu kembali ke atrium kiri.'
+        },
+        {
+          id: 20,
+          question: 'Di antara pernyataan berikut yang bukan ciri pembuluh vena adalah....',
+          options: [
+            'membawa darah menuju jantung',
+            'letaknya di daerah permukaan',
+            'tekanan lemah',
+            'memiliki banyak klep',
+            'tempat keluarnya darah dari jantung'
+          ],
+          correct: 'tempat keluarnya darah dari jantung',
+          explanation: 'Pembuluh vena membawa darah menuju jantung; pembuluh yang membawa darah keluar dari jantung adalah arteri.'
+        },
+        {
+          id: 21,
+          question: 'Bagian jantung yang paling tebal adalah..',
+          options: [
+            'dinding atrium kiri',
+            'dinding ventrikel kanan',
+            'dinding atrium kanan',
+            'dinding ventrikel kiri',
+            'dinding atrium kiri dan ventrikel kiri'
+          ],
+          correct: 'dinding ventrikel kiri',
+          explanation: 'Dinding ventrikel kiri paling tebal karena harus memompa darah ke seluruh tubuh melalui aorta dengan tekanan tinggi.'
+        },
+        {
+          id: 22,
+          question: 'Valvula trikuspidalis atau katub berdaun tiga gelambir pada jantung tepatnya terletak pada ....',
+          options: [
+            'antara ventrikel kanan dan ventrikel kiri',
+            'antara atrium kanan dan ventrikel kanan',
+            'pangkal aorta',
+            'antara atrium kanan dan atrium kiri',
+            'antara atrium kiri dan ventrikel kiri'
+          ],
+          correct: 'antara atrium kanan dan ventrikel kanan',
+          explanation: 'Katup trikuspidalis terletak di antara serambi kanan (atrium kanan) dan bilik kanan (ventrikel kanan).'
+        },
+        {
+          id: 23,
+          question: 'Dari pernyataan-pernyataan di bawah ini yang benar adalah ...',
+          options: [
+            'sirkulasi darah dan limfe tidak berhubungan',
+            'pembuluh limfe tidak penting untuk peredaran zat makanan',
+            'ductus thoracicus bermuara ke dalam vena subclavia',
+            'kelenjar limfe merupakan penyaringan darah',
+            'limpa tidak termasuk dalam sistem sirkulasi'
+          ],
+          correct: 'ductus thoracicus bermuara ke dalam vena subclavia',
+          explanation: 'Pembuluh limfe besar (duktus torasikus) bermuara ke vena subklavia kiri sehingga cairan limfe kembali ke aliran darah.'
+        },
+        {
+          id: 24,
+          question: 'Gangguan pada peredaran darah, berupa pembekuan darah pada dinding nadi disebut...',
+          options: ['varises', 'trombus', 'embolus', 'aterosklerosis', 'sklerosis'],
+          correct: 'trombus',
+          explanation: 'Trombus adalah gumpalan bekuan darah yang terbentuk dan menempel pada dinding pembuluh darah (nadi/vena).'
+        },
+        {
+          id: 25,
+          question: 'Jumlah gigi molar pada orang dewasa adalah ...',
+          options: ['4', '8', '12', '16', '32'],
+          correct: '12',
+          explanation: 'Gigi geraham belakang (molar) orang dewasa berjumlah 12 buah (3 di tiap kuadran rahang atas kiri/kanan dan bawah kiri/kanan).'
+        },
+        {
+          id: 26,
+          question: 'Gangguan pencernaan makanan dan penyebabnya yang paling benar adalah',
+          options: [
+            'konstipasi disebabkan oleh kekurangan vitamin dan mineral',
+            'flatus disebabkan oleh jam makan yang tidak teratur',
+            'diare disebabkan oleh kekurangan selulosa pada makanan',
+            'gastritis disebabkan oleh jumlah asam lambung yang berlebih',
+            'parotitis disebabkan oleh produksi air ludah yang berkurang'
+          ],
+          correct: 'gastritis disebabkan oleh jumlah asam lambung yang berlebih',
+          explanation: 'Gastritis adalah peradangan dinding lambung yang sering dipicu kelebihan asam lambung (HCl) atau iritasi mukosa lambung.'
+        },
+        {
+          id: 27,
+          question: 'Apabila anda makan makanan yang mengandung nutrisi berikut ini. Manakah yang tidak perlu dicerna sebelum diserap?',
+          options: ['protein', 'polisakarida', 'disakarida', 'asam amino', 'lipid'],
+          correct: 'asam amino',
+          explanation: 'Asam amino merupakan monomer hasil akhir pencernaan protein sehingga dapat langsung diserap usus halus.'
+        },
+        {
+          id: 28,
+          question: 'Supaya kuman yang masuk bersama makanan mati, maka kelenjar lambung akan mensekresikan getah lambung yang mengandung ...',
+          options: ['Pepsin', 'Amilase', 'HCl', 'Musin', 'renin'],
+          correct: 'HCl',
+          explanation: 'Asam klorida (HCl) menciptakan suasana asam di lambung yang membunuh mikroorganisme/kuman patogen yang masuk bersama makanan.'
+        },
+        {
+          id: 29,
+          question: 'Enzim renin yang terdapat pada lambung berfungsi untuk',
+          options: [
+            'mengubah glikogen menjadi glukosa',
+            'mengubah zat tepung menjadi zat gula',
+            'mengubah protein menjadi peptida',
+            'menggumpalkan kaseinogen',
+            'mengubah protein menjadi polisakarida'
+          ],
+          correct: 'menggumpalkan kaseinogen',
+          explanation: 'Renin (kimotripsin/renin lambung) mengendapkan/menggumpalkan protein susu (kaseinogen menjadi kasein) terutama pada bayi.'
+        },
+        {
+          id: 30,
+          question: 'Berdasarkan hasil laboratorium pada tinja Udin ditemukan zat lemak, sedangkan pada urinenya tidak. Dugaan di antara organ di bawah ini yang mengalami kerusakan adalah',
+          options: ['hepar', 'jejunum', 'gaster', 'ileum', 'kolon'],
+          correct: 'hepar',
+          explanation: 'Hepar (hati) menghasilkan empedu yang berfungsi mengemulsikan lemak; gangguan hati/empedu menghambat pencernaan lemak sehingga lemak keluar bersama feses.'
+        },
+        {
+          id: 31,
+          question: 'Alat yang digunakan untuk mendiagnosis suatu gangguan pada saluran pencernaan yang berkelok- kelok adalah ...',
+          options: ['stomach tube', 'feeding tube', 'stetoskop', 'endoskop', 'rectal tube'],
+          correct: 'endoskop',
+          explanation: 'Endoskop adalah alat optik berkamera yang lentur untuk melihat bagian dalam saluran pencernaan yang berkelok-kelok.'
+        },
+        {
+          id: 32,
+          question: 'Paru-paru dibungkus oleh selaput pembungkus paru-paru yaitu',
+          options: ['peritoneum', 'perikardium', 'pleura', 'kapsul bowman', 'alveolus'],
+          correct: 'pleura',
+          explanation: 'Pleura adalah membran serosa ganda yang membungkus paru-paru dan mengurangi gesekan saat bernapas.'
+        },
+        {
+          id: 33,
+          question: 'Organ pernafasan yang berfungsi untuk melembapkan dan menghangatkan udara adalah',
+          options: ['paru-paru', 'hidung', 'alveolus', 'bronkiolus', 'trakea'],
+          correct: 'hidung',
+          explanation: 'Rongga hidung memiliki konka, pembuluh darah, dan lendir untuk menghangatkan, melembapkan, serta menyaring udara.'
+        },
+        {
+          id: 34,
+          question: 'Proses pertukaran antara O2 dengan CO2 pada pernafasan internal terjadi pada ...',
+          options: ['faring', 'bronkus', 'bronkiolus', 'jaringan tubuh', 'alveolus'],
+          correct: 'jaringan tubuh',
+          explanation: 'Respirasi internal adalah pertukaran gas O2 dan CO2 antara darah kapiler dengan sel-sel jaringan tubuh.'
+        },
+        {
+          id: 35,
+          question: 'Pada proses respirasi CO2 dapat difusi dari jaringan ke dalam pembuluh darah karena',
+          options: [
+            'diikat oleh hemoglobin',
+            'diisap oleh aliran darah',
+            'konsentrasi O2 pada darah',
+            'menggantikan kedudukan O2 yang keluar',
+            'perbedaan tekanan CO2 pada jaringan dengan tekanan CO2 di dalam darah'
+          ],
+          correct: 'perbedaan tekanan CO2 pada jaringan dengan tekanan CO2 di dalam darah',
+          explanation: 'Difusi gas selalu berlangsung dari tekanan parsial tinggi ke rendah; tekanan CO2 di jaringan lebih tinggi daripada di darah kapiler.'
+        },
+        {
+          id: 36,
+          question: 'Sewaktu mengeluarkan napas, diafragma berelaksasi, sehingga rongga dada mengecil, berarti tekanan udara membesar dan udara keluar dari paru-paru. Pernapasan ini disebut....',
+          options: [
+            'pernapasan dalam',
+            'pernapasan luar dan dalam',
+            'pernapasan seluler',
+            'pernapasan perut',
+            'pernapasan dada'
+          ],
+          correct: 'pernapasan perut',
+          explanation: 'Mekanisme kontraksi dan relaksasi otot diafragma yang mengubah volume rongga dada merupakan ciri pernapasan perut.'
+        },
+        {
+          id: 37,
+          question: 'Orang yang sedang cemas akan mengalami gangguan sesak nafas yaitu',
+          options: ['emfisema', 'sianosis', 'asma', 'pneumonia', 'dispnea'],
+          correct: 'dispnea',
+          explanation: 'Dispnea adalah sensasi sesak napas atau sulit bernapas yang dapat dipicu kondisi kecemasan maupun gangguan kardiorespirasi.'
+        },
+        {
+          id: 38,
+          question: 'Karbondioksida sebagai hasil sampingan pembongkaran senyawa organik akan diangkut oleh darah ke paru-paru paling banyak dalam bentuk.....',
+          options: [
+            'CO dan CO2 yang larut dalam Hb',
+            'HCO3 dalam plasma darah',
+            'HbCO2 dalam darah',
+            'karbominohemoglobin dalam darah',
+            'senyawa karbohidrat oleh darah'
+          ],
+          correct: 'HCO3 dalam plasma darah',
+          explanation: 'Sekitar 60–70% CO2 diangkut dalam darah dalam bentuk ion bikarbonat (HCO3-) di plasma darah.'
+        },
+        {
+          id: 39,
+          question: 'Zat yang terdapat pada rokok yang dapat menyebabkan kecanduaan adalah',
+          options: ['tar', 'arsenik', 'nikotin', 'cadmium', 'amonia'],
+          correct: 'nikotin',
+          explanation: 'Nikotin adalah zat adiktif pada rokok yang memengaruhi sistem saraf pusat dan menimbulkan ketergantungan/kecanduan.'
+        },
+        {
+          id: 40,
+          question: 'Usaha memperlancar jalan nafas dengan cara membuat lubang pada dinding trakea bagian anterior disebut ...',
+          options: [
+            'operasi amandel',
+            'trakeostomi',
+            'biopsi',
+            'terapi hiperbarik',
+            'pernafasan buatan metode Silvester'
+          ],
+          correct: 'trakeostomi',
+          explanation: 'Trakeostomi adalah prosedur medis pembuatan lubang (stoma) pada dinding anterior trakea untuk membuka jalur napas.'
+        },
+        {
+          id: 41,
+          question: 'Gejala asidosis pada penderita pneumonia adalah manifestasi dari gangguan proses pengangkutan zat ...',
+          options: ['oksigen', 'hemoglobin', 'karbonmonoksida', 'oksihemoglobin', 'karbondioksida'],
+          correct: 'karbondioksida',
+          explanation: 'Gangguan pengeluaran/pengangkutan CO2 menyebabkan penumpukan CO2 dan asam karbonat dalam darah (asidosis respiratorik).'
+        },
+        {
+          id: 42,
+          question: 'Organ pada tubuh manusia yang paling bertanggung jawab untuk detoksifikasi adalah',
+          options: ['paru-paru', 'jantung', 'hati', 'ginjal', 'kulit'],
+          correct: 'hati',
+          explanation: 'Hati (hepar) menetralkan dan mendetoksifikasi zat racun, obat-obatan, alkohol, dan sisa metabolisme berbahaya di dalam tubuh.'
+        }
+      ];
+
+      // Application State
+      const state = {
+        playerName: '',
+        durationSec: 30,
+        questions: [], // Shuffled array of question objects
+        currentIndex: 0,
+        timeLeft: 30,
+        timerId: null,
+        answered: false,
+        wizardHp: 100,
+        records: [] // Stores per-question results for final review
+      };
+
+      // DOM References
+      const els = {
+        startScreen: document.getElementById('start-screen'),
+        quizScreen: document.getElementById('quiz-screen'),
+        resultScreen: document.getElementById('result-screen'),
+        setupForm: document.getElementById('quiz-setup-form'),
+        playerNameInput: document.getElementById('player-name-input'),
+        nameErrorMsg: document.getElementById('name-error-msg'),
+
+        // Battle HUD
+        hudPlayerName: document.getElementById('hud-player-name'),
+        hudQuestionProgress: document.getElementById('hud-question-progress'),
+        hudCurrentScore: document.getElementById('hud-current-score'),
+        wizardHpText: document.getElementById('wizard-hp-text'),
+        wizardHpBar: document.getElementById('wizard-hp-bar'),
+        battleActionLog: document.getElementById('battle-action-log'),
+        battleHud: document.getElementById('battle-hud'),
+
+        // Timer & Question Card
+        timerBadge: document.getElementById('timer-badge'),
+        timerProgressBar: document.getElementById('timer-progress-bar'),
+        questionNumberLabel: document.getElementById('question-number-label'),
+        questionText: document.getElementById('question-text'),
+        optionsContainer: document.getElementById('options-container'),
+        feedbackBox: document.getElementById('feedback-box'),
+        feedbackTitle: document.getElementById('feedback-title'),
+        feedbackCorrectAnswer: document.getElementById('feedback-correct-answer'),
+        feedbackExplanation: document.getElementById('feedback-explanation'),
+        nextQuestionBtn: document.getElementById('next-question-btn'),
+
+        // Result Screen
+        resultQuizTitle: document.getElementById('result-quiz-title'),
+        resultPlayerName: document.getElementById('result-player-name'),
+        resultBadgeIcon: document.getElementById('result-badge-icon'),
+        resultScoreValue: document.getElementById('result-score-value'),
+        resultBattleHeadline: document.getElementById('result-battle-headline'),
+        resultBattleNarrative: document.getElementById('result-battle-narrative'),
+        countCorrect: document.getElementById('count-correct'),
+        countWrong: document.getElementById('count-wrong'),
+        countTimeout: document.getElementById('count-timeout'),
+        reviewList: document.getElementById('review-list'),
+        playAgainBtn: document.getElementById('play-again-btn'),
+        changeSetupBtn: document.getElementById('change-setup-btn')
+      };
+
+      /**
+       * Fisher-Yates shuffle returning a new randomized array.
+       */
+      function shuffleArray(items) {
+        const arr = items.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      /**
+       * Prepares a fresh quiz session with randomized questions and randomized answer options.
+       */
+      function buildShuffledQuiz() {
+        return shuffleArray(RAW_QUESTIONS).map((q) => ({
+          id: q.id,
+          question: q.question,
+          correct: q.correct,
+          explanation: q.explanation,
+          shuffledOptions: shuffleArray(q.options)
+        }));
+      }
+
+      /**
+       * Calculates official score: (jumlah benar / total soal) * 100
+       */
+      function calculateScore(correctCount, totalCount) {
+        if (!totalCount) return 0;
+        return Math.round((correctCount / totalCount) * 100);
+      }
+
+      /**
+       * Clears any running countdown interval.
+       */
+      function stopTimer() {
+        if (state.timerId !== null) {
+          clearInterval(state.timerId);
+          state.timerId = null;
+        }
+      }
+
+      /**
+       * Updates the top Battle HUD (Player name, progress, current score, wizard HP).
+       */
+      function updateBattleHud() {
+        const total = state.questions.length;
+        const correctCount = state.records.filter((r) => r.status === 'correct').length;
+        const score = calculateScore(correctCount, total);
+
+        // Wizard HP decreases proportionally as player scores higher (max damage = 100 HP)
+        const wizardHp = Math.max(0, 100 - score);
+        state.wizardHp = wizardHp;
+
+        els.hudPlayerName.textContent = state.playerName;
+        els.hudQuestionProgress.textContent = `Soal ${Math.min(state.currentIndex + 1, total)} / ${total}`;
+        els.hudCurrentScore.textContent = `${score}`;
+        els.wizardHpText.textContent = `${wizardHp} / 100 HP`;
+        els.wizardHpBar.style.width = `${wizardHp}%`;
+      }
+
+      /**
+       * Formats remaining seconds nicely in Indonesian.
+       */
+      function formatSecondsLabel(sec) {
+        return `${sec} detik`;
+      }
+
+      /**
+       * Updates the top countdown badge and progress bar.
+       */
+      function renderTimerDisplay() {
+        const totalSec = state.durationSec;
+        const pct = Math.max(0, Math.min(100, (state.timeLeft / totalSec) * 100));
+
+        els.timerBadge.textContent = formatSecondsLabel(state.timeLeft);
+        els.timerProgressBar.style.width = `${pct}%`;
+
+        // Color urgency feedback when <= 5 seconds
+        if (state.timeLeft <= 5 && !state.answered) {
+          els.timerBadge.className =
+            'px-3 py-1 rounded-full text-xs sm:text-sm font-mono font-bold bg-rose-600/30 text-rose-200 border border-rose-400 animate-pulse';
+        } else {
+          els.timerBadge.className =
+            'px-3 py-1 rounded-full text-xs sm:text-sm font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40';
+        }
+      }
+
+      /**
+       * Starts countdown for the active question.
+       */
+      function startQuestionTimer() {
+        stopTimer();
+        state.timeLeft = state.durationSec;
+        state.answered = false;
+        renderTimerDisplay();
+
+        state.timerId = setInterval(() => {
+          if (state.answered) {
+            stopTimer();
+            return;
+          }
+          state.timeLeft -= 1;
+          renderTimerDisplay();
+
+          if (state.timeLeft <= 0) {
+            stopTimer();
+            handleTimeExpired();
+          }
+        }, 1000);
+      }
+
+      /**
+       * Renders the current question and its shuffled answer buttons.
+       */
+      function renderQuestion() {
+        const q = state.questions[state.currentIndex];
+        const total = state.questions.length;
+        const isLast = state.currentIndex === total - 1;
+
+        updateBattleHud();
+
+        els.questionNumberLabel.textContent = `${state.currentIndex + 1} dari ${total}`;
+        els.questionText.textContent = q.question;
+        els.optionsContainer.innerHTML = '';
+        els.feedbackBox.classList.add('hidden');
+        els.nextQuestionBtn.textContent = isLast ? 'Lihat Hasil & Review Pertarungan 🏆' : 'Soal Berikutnya →';
+
+        const letters = ['A', 'B', 'C', 'D', 'E'];
+
+        q.shuffledOptions.forEach((optionText, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className =
+            'answer-btn w-full text-left px-4 py-3.5 sm:px-5 sm:py-4 rounded-2xl flex items-center gap-3.5 cursor-pointer';
+          btn.dataset.optionValue = optionText;
+
+          const badge = document.createElement('span');
+          badge.className =
+            'option-key w-8 h-8 rounded-xl flex items-center justify-center text-xs sm:text-sm font-bold shrink-0';
+          badge.textContent = letters[idx] || String(idx + 1);
+
+          const label = document.createElement('span');
+          label.className = 'text-sm sm:text-base font-semibold leading-snug flex-1';
+          label.textContent = optionText;
+
+          btn.appendChild(badge);
+          btn.appendChild(label);
+
+          btn.addEventListener('click', () => handleSelectOption(optionText));
+          els.optionsContainer.appendChild(btn);
+        });
+
+        startQuestionTimer();
+      }
+
+      /**
+       * Disables all option buttons and applies green/red highlight states.
+       */
+      function highlightOptions({ selectedOption, correctOption, timedOut }) {
+        const buttons = els.optionsContainer.querySelectorAll('button.answer-btn');
+        buttons.forEach((btn) => {
+          btn.disabled = true;
+          btn.classList.remove('cursor-pointer');
+          const val = btn.dataset.optionValue;
+
+          if (val === correctOption) {
+            btn.classList.add('is-correct');
+          } else if (!timedOut && val === selectedOption && selectedOption !== correctOption) {
+            btn.classList.add('is-wrong');
+          } else {
+            btn.classList.add('is-dimmed');
+          }
+        });
+      }
+
+      /**
+       * Shows the explanation & feedback panel below options.
+       */
+      function showFeedbackPanel({ status, correctOption, explanation }) {
+        els.feedbackBox.classList.remove('hidden');
+
+        if (status === 'correct') {
+          els.feedbackBox.className =
+            'mt-6 p-4 sm:p-5 rounded-2xl border bg-emerald-950/60 border-emerald-400/50 text-emerald-50';
+          els.feedbackTitle.className = 'font-bold text-base sm:text-lg text-emerald-300';
+          els.feedbackTitle.textContent = '✨ Benar! Mantra Biologi Menghantam Penyihir Jahat!';
+          els.feedbackCorrectAnswer.textContent = `Jawaban Benar: ${correctOption}`;
+          els.battleActionLog.textContent = `⚡ ${state.playerName} melancarkan serangan cahaya biologi dan melukai Penyihir Jahat Malakor!`;
+          els.battleHud.classList.remove('shake-hit');
+          void els.battleHud.offsetWidth;
+          els.battleHud.classList.add('shake-hit');
+        } else if (status === 'wrong') {
+          els.feedbackBox.className =
+            'mt-6 p-4 sm:p-5 rounded-2xl border bg-rose-950/60 border-rose-400/50 text-rose-50';
+          els.feedbackTitle.className = 'font-bold text-base sm:text-lg text-rose-300';
+          els.feedbackTitle.textContent = '💥 Kurang Tepat! Penyihir Jahat Menangkis Serangan!';
+          els.feedbackCorrectAnswer.textContent = `Jawaban Benar: ${correctOption}`;
+          els.battleActionLog.textContent = `🌑 Penyihir Jahat tertawa sinis! Jawaban tepat ditandai warna hijau.`;
+        } else {
+          // status === 'timeout'
+          els.feedbackBox.className =
+            'mt-6 p-4 sm:p-5 rounded-2xl border bg-amber-950/60 border-amber-400/50 text-amber-50';
+          els.feedbackTitle.className = 'font-bold text-base sm:text-lg text-amber-300';
+          els.feedbackTitle.textContent = '⏰ Waktu Habis! Mantra Kehabisan Waktu!';
+          els.feedbackCorrectAnswer.textContent = `Jawaban yang Benar: ${correctOption}`;
+          els.battleActionLog.textContent = `⏳ Waktu habis sebelum ${state.playerName} menjawab. Perhatikan kunci jawaban benar di bawah!`;
+        }
+
+        els.feedbackExplanation.textContent = `Catatan: ${explanation}`;
+      }
+
+      /**
+       * Handles user clicking an answer option.
+       */
+      function handleSelectOption(selectedOption) {
+        if (state.answered) return;
+        state.answered = true;
+        stopTimer();
+
+        const q = state.questions[state.currentIndex];
+        const isCorrect = selectedOption === q.correct;
+        const status = isCorrect ? 'correct' : 'wrong';
+
+        state.records.push({
+          questionNumber: state.currentIndex + 1,
+          question: q.question,
+          userAnswer: selectedOption,
+          correctAnswer: q.correct,
+          explanation: q.explanation,
+          status
+        });
+
+        highlightOptions({
+          selectedOption,
+          correctOption: q.correct,
+          timedOut: false
+        });
+
+        updateBattleHud();
+        showFeedbackPanel({
+          status,
+          correctOption: q.correct,
+          explanation: q.explanation
+        });
+      }
+
+      /**
+       * Handles timer reaching 0 on a question.
+       */
+      function handleTimeExpired() {
+        if (state.answered) return;
+        state.answered = true;
+
+        const q = state.questions[state.currentIndex];
+
+        state.records.push({
+          questionNumber: state.currentIndex + 1,
+          question: q.question,
+          userAnswer: 'Waktu Habis / Tidak Menjawab',
+          correctAnswer: q.correct,
+          explanation: q.explanation,
+          status: 'timeout'
+        });
+
+        highlightOptions({
+          selectedOption: null,
+          correctOption: q.correct,
+          timedOut: true
+        });
+
+        updateBattleHud();
+        showFeedbackPanel({
+          status: 'timeout',
+          correctOption: q.correct,
+          explanation: q.explanation
+        });
+      }
+
+      /**
+       * Advances to the next question or finishes the quiz.
+       */
+      function handleNextQuestion() {
+        if (state.currentIndex + 1 < state.questions.length) {
+          state.currentIndex += 1;
+          renderQuestion();
+        } else {
+          finishQuiz();
+        }
+      }
+
+      /**
+       * Computes final statistics, wizard battle outcome, and renders full review.
+       */
+      function finishQuiz() {
+        stopTimer();
+        els.quizScreen.classList.add('hidden');
+        els.resultScreen.classList.remove('hidden');
+
+        const total = state.questions.length;
+        const correctCount = state.records.filter((r) => r.status === 'correct').length;
+        const wrongCount = state.records.filter((r) => r.status === 'wrong').length;
+        const timeoutCount = state.records.filter((r) => r.status === 'timeout').length;
+        const score = calculateScore(correctCount, total);
+
+        els.resultQuizTitle.textContent = QUIZ_TITLE;
+        els.resultPlayerName.textContent = state.playerName;
+        els.resultScoreValue.textContent = `${score}`;
+        els.countCorrect.textContent = `${correctCount}`;
+        els.countWrong.textContent = `${wrongCount}`;
+        els.countTimeout.textContent = `${timeoutCount}`;
+
+        // Battle story outcome based on score (0 - 100)
+        if (score >= 85) {
+          els.resultBadgeIcon.textContent = '👑';
+          els.resultBattleHeadline.textContent = `Kemenangan Gemilang! Penyihir Jahat Malakor Kalah Telak!`;
+          els.resultBattleNarrative.textContent = `Dengan skor luar biasa ${score}/100, mantra biologi ${state.playerName} menghancurkan perisai gelap Penyihir Jahat Malakor dan memulihkan kedamaian alam!`;
+        } else if (score >= 60) {
+          els.resultBadgeIcon.textContent = '⚔️';
+          els.resultBattleHeadline.textContent = `Pertarungan Sengit! Penyihir Jahat Terdesak Mundur!`;
+          els.resultBattleNarrative.textContent = `Skor ${score}/100 membuktikan keberanian ${state.playerName}! Serangan biologi berhasil melukai Penyihir Jahat Malakor, meski ia masih sempat melarikan diri ke bayangan.`;
+        } else if (score >= 35) {
+          els.resultBadgeIcon.textContent = '🛡️';
+          els.resultBattleHeadline.textContent = `Bertahan di Tengah Badai Sihir Kegelapan!`;
+          els.resultBattleNarrative.textContent = `Skor ${score}/100 menunjukkan usaha keras ${state.playerName}. Pelajari kembali review soal di bawah agar serangan berikutnya jauh lebih kuat!`;
+        } else {
+          els.resultBadgeIcon.textContent = '🧙‍♂️';
+          els.resultBattleHeadline.textContent = `Penyihir Jahat Masih Menguasai Arena!`;
+          els.resultBattleNarrative.textContent = `Skor ${score}/100 belum cukup menumbangkan Penyihir Jahat Malakor. Periksa kunci jawaban pada review di bawah lalu mulai kuis baru untuk membalas!`;
+        }
+
+        renderFullReview();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      /**
+       * Renders every single question in the post-quiz review list.
+       */
+      function renderFullReview() {
+        els.reviewList.innerHTML = '';
+
+        state.records.forEach((rec, idx) => {
+          const card = document.createElement('div');
+          const isCorrect = rec.status === 'correct';
+          const isTimeout = rec.status === 'timeout';
+
+          let borderTone = isCorrect
+            ? 'border-emerald-500/40 bg-emerald-950/20'
+            : isTimeout
+            ? 'border-amber-500/40 bg-amber-950/20'
+            : 'border-rose-500/40 bg-rose-950/20';
+
+          let badgeHtml = isCorrect
+            ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/25 text-emerald-300 border border-emerald-400/40">✓ Benar</span>'
+            : isTimeout
+            ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/25 text-amber-300 border border-amber-400/40">⏰ Waktu Habis</span>'
+            : '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-500/25 text-rose-300 border border-rose-400/40">✕ Salah</span>';
+
+          let userAnswerColor = isCorrect
+            ? 'text-emerald-300 font-semibold'
+            : isTimeout
+            ? 'text-amber-300 font-semibold'
+            : 'text-rose-300 font-semibold';
+
+          card.className = `p-4 sm:p-5 rounded-2xl border ${borderTone}`;
+          card.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">
+                Soal Urutan #${idx + 1} (Bank #${rec.questionNumber})
+              </span>
+              ${badgeHtml}
+            </div>
+            <p class="text-sm sm:text-base font-semibold text-white mb-3 leading-relaxed">
+              ${escapeHtml(rec.question)}
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+              <div>
+                <span class="text-slate-400">Jawaban Anda: </span>
+                <span class="${userAnswerColor}">${escapeHtml(rec.userAnswer)}</span>
+              </div>
+              <div>
+                <span class="text-slate-400">Jawaban Benar: </span>
+                <span class="text-emerald-300 font-bold">${escapeHtml(rec.correctAnswer)}</span>
+              </div>
+            </div>
+            <p class="mt-2.5 text-xs text-slate-300 leading-relaxed">
+              <span class="text-violet-300 font-semibold">Penjelasan:</span> ${escapeHtml(rec.explanation)}
+            </p>
+          `;
+
+          els.reviewList.appendChild(card);
+        });
+      }
+
+      /**
+       * Escapes HTML special characters safely.
+       */
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      /**
+       * Starts a brand-new randomized quiz session using current playerName & durationSec.
+       */
+      function startNewQuizSession() {
+        stopTimer();
+        state.questions = buildShuffledQuiz();
+        state.currentIndex = 0;
+        state.timeLeft = state.durationSec;
+        state.answered = false;
+        state.wizardHp = 100;
+        state.records = [];
+        els.battleActionLog.textContent = `Pertarungan dimulai! ${state.playerName} bersiap menyerang Penyihir Jahat Malakor.`;
+
+        els.startScreen.classList.add('hidden');
+        els.resultScreen.classList.add('hidden');
+        els.quizScreen.classList.remove('hidden');
+
+        renderQuestion();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // Event Listeners
+      els.setupForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const rawName = els.playerNameInput.value.trim();
+
+        if (!rawName) {
+          els.nameErrorMsg.classList.remove('hidden');
+          els.playerNameInput.focus();
+          return;
+        }
+
+        els.nameErrorMsg.classList.add('hidden');
+        state.playerName = rawName;
+
+        const selectedDuration = document.querySelector('input[name="timer-duration"]:checked');
+        state.durationSec = selectedDuration ? parseInt(selectedDuration.value, 10) : 30;
+
+        startNewQuizSession();
+      });
+
+      els.playerNameInput.addEventListener('input', () => {
+        if (els.playerNameInput.value.trim()) {
+          els.nameErrorMsg.classList.add('hidden');
+        }
+      });
+
+      els.nextQuestionBtn.addEventListener('click', handleNextQuestion);
+
+      els.playAgainBtn.addEventListener('click', () => {
+        startNewQuizSession();
+      });
+
+      els.changeSetupBtn.addEventListener('click', () => {
+        stopTimer();
+        els.resultScreen.classList.add('hidden');
+        els.quizScreen.classList.add('hidden');
+        els.startScreen.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    })();
+  </script>
+</body>
+</html>
